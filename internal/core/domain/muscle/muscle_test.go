@@ -14,16 +14,16 @@ func TestNew(t *testing.T) {
 		inName    string
 		inGroup   string
 		wantName  string
-		wantGroup string
+		wantGroup muscle.MuscleGroup
 		wantErr   error
 	}{
-		{"valid", "pectoralis major", "chest", "pectoralis major", "chest", nil},
-		{"trims and lowercases the name", "  Pectoralis Major ", "chest", "pectoralis major", "chest", nil},
-		{"normalizes the group", "biceps brachii", " Arms ", "biceps brachii", "arms", nil},
-		{"empty name", "", "chest", "", "", muscle.ErrEmptyMuscle},
-		{"blank name", "   ", "chest", "", "", muscle.ErrEmptyMuscle},
-		{"unknown group", "biceps brachii", "wings", "", "", muscle.ErrInvalidMuscleGroup},
-		{"empty group", "biceps brachii", "", "", "", muscle.ErrInvalidMuscleGroup},
+		{"valid", "pectoralis major", "chest", "pectoralis major", muscle.CHEST, nil},
+		{"trims and lowercases the name", "  Pectoralis Major ", "chest", "pectoralis major", muscle.CHEST, nil},
+		{"normalizes the group", "biceps brachii", " Arms ", "biceps brachii", muscle.ARMS, nil},
+		{"empty name", "", "chest", "", 0, muscle.ErrEmptyMuscle},
+		{"blank name", "   ", "chest", "", 0, muscle.ErrEmptyMuscle},
+		{"unknown group", "biceps brachii", "wings", "", 0, muscle.ErrInvalidMuscleGroup},
+		{"empty group", "biceps brachii", "", "", 0, muscle.ErrInvalidMuscleGroup},
 	}
 
 	for _, tc := range tests {
@@ -40,7 +40,7 @@ func TestNew(t *testing.T) {
 				t.Errorf("Name = %q, want %q", got.Name, tc.wantName)
 			}
 			if got.Group != tc.wantGroup {
-				t.Errorf("Group = %q, want %q", got.Group, tc.wantGroup)
+				t.Errorf("Group = %v, want %v", got.Group, tc.wantGroup)
 			}
 			if got.ID != nil {
 				t.Errorf("ID = %v, want nil before it is stored", *got.ID)

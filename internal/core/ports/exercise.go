@@ -27,27 +27,28 @@ type ExerciseWrite interface {
 }
 
 type ExerciseRead interface {
-	GetByID(ctx context.Context, id int) (*exercise.Exercise, error)
-	GetByName(ctx context.Context, name string) (*exercise.Exercise, error)
+	GetByID(ctx context.Context, id int) (exercise.Exercise, error)
+	GetByName(ctx context.Context, name string) (exercise.Exercise, error)
+	GetAll(ctx context.Context) ([]exercise.Exercise, error)
 }
 
 type ExerciseMuscleWrite interface {
-	Add(ctx context.Context, muscles []exercise.ExerciseMuscle) error
+	Add(ctx context.Context, muscles []exercise.ExerciseMuscle) ([]exercise.ExerciseMuscle, error)
 	Delete(ctx context.Context, ids []int) error
 }
 
 type ExerciseMuscleRead interface {
-	GetByID(ctx context.Context, id int) (*exercise.ExerciseMuscle, error)
-	GetByExerciseID(ctx context.Context, exerciseID int) ([]*exercise.ExerciseMuscle, error)
+	GetByID(ctx context.Context, id int) (exercise.ExerciseMuscle, error)
+	GetByExerciseID(ctx context.Context, exerciseID int) ([]exercise.ExerciseMuscle, error)
 }
 
 type ExerciseAliasWrite interface {
-	Add(ctx context.Context, aliases []exercise.Alias) error
+	Add(ctx context.Context, aliases []exercise.Alias) ([]exercise.Alias, error)
 	Delete(ctx context.Context, ids []int) error
 }
 
 type ExerciseAliasRead interface {
-	GetByID(ctx context.Context, id int) (*exercise.Alias, error)
-	GetByName(ctx context.Context, name string) (*exercise.Alias, error)
-	GetByExerciseID(ctx context.Context, exerciseID int) ([]*exercise.Alias, error)
+	GetByID(ctx context.Context, id int) (exercise.Alias, error)
+	GetByName(ctx context.Context, name string, languageCode exercise.LanguageCode) (exercise.Alias, error)
+	GetByExerciseID(ctx context.Context, exerciseID int) ([]exercise.Alias, error)
 }

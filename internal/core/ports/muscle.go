@@ -13,13 +13,13 @@ var (
 )
 
 type MuscleWrite interface {
-	Add(ctx context.Context, muscle muscle.Muscle) error
-	Update(ctx context.Context, muscle muscle.Muscle) error
+	Add(ctx context.Context, muscle muscle.Muscle) (muscle.Muscle, error)
+	Update(ctx context.Context, muscle muscle.Muscle)(muscle.Muscle, error) 
 	Delete(ctx context.Context, id int) error
 }
 
 type MuscleRead interface {
-	GetByID(ctx context.Context, id int) (*muscle.Muscle, error)
-	GetAll(ctx context.Context) ([]*muscle.Muscle, error)
-	GetByGroupType(ctx context.Context, muscleType string) ([]*muscle.Muscle, error)
+	GetByID(ctx context.Context, id int) (muscle.Muscle, error)
+	GetAll(ctx context.Context) ([]muscle.Muscle, error)
+	GetByGroupType(ctx context.Context, muscleGroup muscle.MuscleGroup) ([]muscle.Muscle, error)
 }

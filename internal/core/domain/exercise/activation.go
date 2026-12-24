@@ -10,7 +10,7 @@ var ErrInvalidActivationLevel = errors.New("invalid activation level")
 type Activation int
 
 const (
-	PRIMARY = iota + 1
+	PRIMARY Activation = iota + 1
 	SECONDARY
 	TERTIARY
 )
