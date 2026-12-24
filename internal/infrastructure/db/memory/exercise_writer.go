@@ -42,7 +42,7 @@ func (w *ExerciseWriter) Update(ctx context.Context, exercise ex.Exercise) (ex.E
 	}
 
 	if _, exists := w.store.exerciseStore.exercises[*exercise.ID]; !exists {
-		return exercise, ports.ErrExerciseNotFound
+		return ex.Exercise{}, ports.ErrExerciseNotFound
 	}
 
 	// update all rows
@@ -59,7 +59,8 @@ func (w *ExerciseWriter) Delete(ctx context.Context, id int) error {
 
 	if _, exists := w.store.exerciseStore.exercises[id]; exists {
 		delete(w.store.exerciseStore.exercises, id)
-		logr.Get().Info("Exercise soft deleted!")
+
+		logr.Get().Info("Exercise deleted!")
 		return nil
 	}
 	return ports.ErrExerciseNotFound

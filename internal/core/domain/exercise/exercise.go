@@ -13,19 +13,19 @@ var (
 )
 
 type Exercise struct {
-	ID          *int              `json:"id"`
-	Name        string            `json:"name"`
-	Description *string           `json:"description"`
+	ID          *int    `json:"id"`
+	Name        string  `json:"name"`
+	Description *string `json:"description"`
 
-	Position    Position          `json:"position"`
+	Position Position `json:"position"`
 
-	Muscle      []ExerciseMuscle `json:"muscle"`
-	Alias       []Alias          `json:"alias"`
+	Muscle []ExerciseMuscle `json:"muscle"`
+	Alias  []Alias          `json:"alias"`
 
-	CreatedAt   time.Time         `json:"created_at"`
-	UpdatedAt   time.Time         `json:"updated_at"`
-	DeletedAt   *time.Time        `json:"deleted_at"`
-	PurgeAt     *time.Time        `json:"purge_at"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
+	DeletedAt *time.Time `json:"deleted_at"`
+	PurgeAt   *time.Time `json:"purge_at"`
 }
 
 func New(name, description, bodyPosition string) (Exercise, error) {
@@ -46,11 +46,19 @@ func New(name, description, bodyPosition string) (Exercise, error) {
 		Position:    position,
 
 		Muscle: []ExerciseMuscle{},
-		Alias: []Alias{},
+		Alias:  []Alias{},
 
-		CreatedAt:   time.Now(),
-		UpdatedAt:   time.Now(),
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
 	}, nil
+}
+
+func (e *Exercise) SoftDelete() {
+	now := time.Now()
+	e.DeletedAt = &now
+
+	purge := now.AddDate(0, 0, 30)
+	e.PurgeAt = &purge
 }
 
 func (e *Exercise) Touch() {

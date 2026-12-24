@@ -44,11 +44,11 @@ type ExerciseMuscleRead interface {
 
 type ExerciseAliasWrite interface {
 	Add(ctx context.Context, aliases []exercise.Alias) ([]exercise.Alias, error)
-	Delete(ctx context.Context, ids []int) error
+	Delete(ctx context.Context, name string, languageCode exercise.LanguageCode) error
+	DeleteAll(ctx context.Context, exerciseID int) error
 }
 
 type ExerciseAliasRead interface {
-	GetByID(ctx context.Context, id int) (exercise.Alias, error)
 	GetByName(ctx context.Context, name string, languageCode exercise.LanguageCode) (exercise.Alias, error)
 	GetByExerciseID(ctx context.Context, exerciseID int) ([]exercise.Alias, error)
 }

@@ -60,5 +60,6 @@ func (w *MuscleWriter) Delete(ctx context.Context, id int) error {
 		logr.Get().Info("Muscle deleted!")
 		return nil
 	}
+
 	return ports.ErrMuscleNotFound
 }

@@ -5,7 +5,7 @@ import (
 
 	"github.com/cheezecakee/logr"
 
-	"github.com/fitrkr/atlas/internal/core/domain/exercise"
+	ex "github.com/fitrkr/atlas/internal/core/domain/exercise"
 )
 
 type ExerciseMuscleWriter struct {
@@ -16,12 +16,23 @@ func newExerciseMuscleWriter(store *Store) *ExerciseMuscleWriter {
 	return &ExerciseMuscleWriter{store: store}
 }
 
-func (w *ExerciseMuscleWriter) Add(ctx context.Context, muscles []exercise.ExerciseMuscle) error {
+func (w *ExerciseMuscleWriter) Add(ctx context.Context, muscles []ex.ExerciseMuscle) ([]ex.ExerciseMuscle, error) {
 	w.store.mu.Lock()
 	defer w.store.mu.Unlock()
 
+	for i := range muscles {
+		w.store.exerciseStore.muscle.lastID++
+
+		lastID := w.store.exerciseStore.muscle.lastID
+
+		muscles[i].ID = &lastID
+
+		w.store.exerciseStore.muscle.muscles[*muscles[i].ID] = muscles[i]
+	}
+
 	logr.Get().Infof("Created %d muscles!", len(muscles))
-	return nil
+
+	return muscles, nil
 }
 
 func (w *ExerciseMuscleWriter) Delete(ctx context.Context, ids []int) error {
@@ -32,6 +43,12 @@ func (w *ExerciseMuscleWriter) Delete(ctx context.Context, ids []int) error {
 		return nil
 	}
 
-	logr.Get().Infof("Deleted %d muscles!")
+	for _, id := range ids {
+		if _, exists := w.store.exerciseStore.muscle.muscles[id]; exists {
+			delete(w.store.exerciseStore.muscle.muscles, id)
+		}
+	}
+
+	logr.Get().Info("Deleted exercise muscles!")
 	return nil
 }

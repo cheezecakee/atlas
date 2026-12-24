@@ -1,47 +1,59 @@
 package memory
 
 import (
-	"github.com/fitrkr/atlas/internal/core/ports"
-	"github.com/fitrkr/atlas/internal/core/domain/muscle"
-	"github.com/fitrkr/atlas/internal/core/domain/exercise"
 	"sync"
+
+	"github.com/fitrkr/atlas/internal/core/domain/exercise"
+	"github.com/fitrkr/atlas/internal/core/domain/muscle"
+	"github.com/fitrkr/atlas/internal/core/domain/view"
+	"github.com/fitrkr/atlas/internal/core/ports"
 )
 
 type MuscleStore struct {
-	lastID int
+	lastID  int
 	muscles map[int]muscle.Muscle
 }
 
 type aliasKey struct {
-	name string
+	name         string
 	languageCode exercise.LanguageCode
 }
+
+func newAliasKey(name string, languageCode exercise.LanguageCode) *aliasKey {
+	return &aliasKey{
+		name:         name,
+		languageCode: languageCode,
+	}
+}
+
 type AliasStore struct {
-	lastID int
+	lastID  int
 	aliases map[aliasKey]exercise.Alias
 }
 
 type ExerciseMuscleStore struct {
-	lastID int
+	lastID  int
 	muscles map[int]exercise.ExerciseMuscle
 }
 
 type ExerciseStore struct {
-	lastID int
+	lastID    int
 	exercises map[int]exercise.Exercise
 
-	muscle ExerciseMuscleStore 
-	alias AliasStore 
+	muscle ExerciseMuscleStore
+	alias  AliasStore
 }
 
-type ViewStore struct {}
+type ViewStore struct {
+	exercises map[int]view.View
+}
 
 type Store struct {
 	mu sync.RWMutex
 
-	muscleStore MuscleStore
+	muscleStore   MuscleStore
 	exerciseStore ExerciseStore
-	viewStore ViewStore
+	viewStore     ViewStore
 }
 
 type MemoryPortsProvider struct {
@@ -51,18 +63,20 @@ type MemoryPortsProvider struct {
 func NewProvider() *MemoryPortsProvider {
 	store := &Store{
 		muscleStore: MuscleStore{
-				muscles: make(map[int]muscle.Muscle),
-			},
+			muscles: make(map[int]muscle.Muscle),
+		},
 		exerciseStore: ExerciseStore{
 			exercises: make(map[int]exercise.Exercise),
 			muscle: ExerciseMuscleStore{
 				muscles: make(map[int]exercise.ExerciseMuscle),
-			}, 
+			},
 			alias: AliasStore{
 				aliases: make(map[aliasKey]exercise.Alias),
 			},
 		},
-		viewStore: ViewStore{},
+		viewStore: ViewStore{
+			make(map[int]view.View),
+		},
 	}
 	return &MemoryPortsProvider{store: store}
 }
@@ -89,4 +103,3 @@ func (m *MemoryPortsProvider) CreatePorts() (ports.Read, ports.Write) {
 
 	return read, write
 }
-

@@ -68,6 +68,51 @@ func TestTouch(t *testing.T) {
 	}
 }
 
+func TestSoftDelete(t *testing.T) {
+	e, err := exercise.New("squat", "", "standing")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e.DeletedAt != nil || e.PurgeAt != nil {
+		t.Fatal("a new exercise should not be deleted")
+	}
+
+	before := time.Now()
+	e.SoftDelete()
+	after := time.Now()
+
+	if e.DeletedAt == nil {
+		t.Fatal("DeletedAt should be set")
+	}
+	if e.DeletedAt.Before(before) || e.DeletedAt.After(after) {
+		t.Errorf("DeletedAt = %v, want between %v and %v", *e.DeletedAt, before, after)
+	}
+	if e.PurgeAt == nil {
+		t.Fatal("PurgeAt should be set")
+	}
+	if want := e.DeletedAt.AddDate(0, 0, 30); !e.PurgeAt.Equal(want) {
+		t.Errorf("PurgeAt = %v, want %v (30 days after DeletedAt)", *e.PurgeAt, want)
+	}
+}
+
+func TestSoftDeleteOnCopy(t *testing.T) {
+	// SoftDelete has a pointer receiver: it changes the variable it is called on,
+	// not the original it was copied from.
+	original, err := exercise.New("squat", "", "standing")
+	if err != nil {
+		t.Fatal(err)
+	}
+	copied := original
+	copied.SoftDelete()
+
+	if original.DeletedAt != nil || original.PurgeAt != nil {
+		t.Error("the original must stay untouched when a copy is soft deleted")
+	}
+	if copied.DeletedAt == nil {
+		t.Error("the copy should be soft deleted")
+	}
+}
+
 func TestNewAlias(t *testing.T) {
 	tests := []struct {
 		name     string
