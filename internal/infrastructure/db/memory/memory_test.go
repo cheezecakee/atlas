@@ -3,10 +3,12 @@ package memory_test
 import (
 	"context"
 	"errors"
+	"os"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/cheezecakee/logr"
 	"github.com/fitrkr/atlas/internal/core/domain/exercise"
 	"github.com/fitrkr/atlas/internal/core/domain/muscle"
 	"github.com/fitrkr/atlas/internal/core/domain/view"
@@ -18,6 +20,13 @@ import (
 // scenarios can later run against the Postgres adapter.
 
 var bg = context.Background()
+
+// The writers log through logr, which panics until Init has been called
+// (cmd/web/main.go does it at startup). LevelError keeps the test output quiet.
+func TestMain(m *testing.M) {
+	logr.Init(&logr.PlainTextFormatter{}, logr.LevelError, nil)
+	os.Exit(m.Run())
+}
 
 func newPorts() (ports.Read, ports.Write) {
 	return memory.NewProvider().CreatePorts()
