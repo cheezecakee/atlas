@@ -18,7 +18,7 @@ type GetExerciseByIDResp struct {
 func (qry *GetExerciseByIDQuery) Handle(ctx context.Context) (any, error) {
 	ex, err := read.Exercise.GetByID(ctx, qry.ID)
 	if err != nil {
-		return GetExerciseByIDResp{}, fmt.Errorf("failed to get equipment: %w", err)
+		return GetExerciseByIDResp{}, fmt.Errorf("failed to get exercise: %w", err)
 	}
 
 	return GetExerciseByIDResp{Exercise: ex}, nil

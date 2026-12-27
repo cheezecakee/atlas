@@ -1,14 +1,18 @@
-﻿# Atlas progress
+# Atlas progress
 
 ## Parking note
-Done: Stage 1 (Muscle domain), typed domain values, ports, and the whole in-memory adapter (muscle, exercise, exercise-muscle, alias, view). It builds. Tests: domain tests pass; adapter tests in `internal/infrastructure/db/memory/memory_test.go` are written but not yet run (run `go test -race ./internal/infrastructure/db/memory/`; `go test` may refuse to start because of the vet printf check at `exercise_alias_writer.go:65`, where `Infof` has `%d` but no argument; fix that line).
+Done (2026-12-27): domain, ports, in-memory adapter, all queries, all commands, and `main.go` on the memory provider. `go vet ./...` is clean. First real run worked: create a muscle, create an exercise with a muscle and an alias, read it back from `/view`. The handlers compiled without changes after the refactor. The old Postgres readers, writers and factory were deleted (still in git); only `conn.go` and `transaction.go` remain.
 
 Next steps (yours to write):
-- Fix the `Infof` at `exercise_alias_writer.go:65`; the alias writer `Delete` log sits after the `if`, so it only runs on the not-found path.
-- `delete_exercise.go`: read the exercise, `SoftDelete()`, then `Update` (not `Delete`).
-- Commands layer: 9 compile errors left from the typed-value switch (e.g. `update_muscle.go`).
-- `main.go`: switch to `memory.NewProvider()`.
-- Later: schema and Postgres adapter (run the same adapter tests against both), README note on in-memory vs Postgres, Docker compose, `RUNBOOK.md` (needs approval), real `Atlas_DB.xlsx`; README still mentions Equipment/Attachments/Categories.
+- Handlers: 404 for not found, 409 for duplicates, 400 for bad input; stop writing the error twice; 204 for deletes; 200 for updates (now 201).
+- Deleting an exercise does not rebuild its view, so `/view` still shows it as not deleted. Reads also still return soft-deleted exercises.
+- Deleting a muscle that an exercise still uses breaks that exercise: its view can no longer be rebuilt. Refuse the delete while it is linked.
+- Commands and queries have no tests yet.
+- Load the sample data into the demo, then the README.
+- Later: schema and Postgres adapter (run the same adapter tests against both), Docker compose, `RUNBOOK.md` (needs approval), real `Atlas_DB.xlsx`.
+
+## Noted for later
+- Typed values show as numbers in the API: `GET /muscle` returns `Group: 5` instead of `"legs"`. The same goes for position, activation and language code in the exercise and alias responses. `/view` is fine, it already uses strings, and it is the main read for clients. It only matters if a UI needs the group from `/muscle`. Preferred fix: response structs with strings at the edge, so the domain stays free of JSON.
 
 ## Decisions (in-memory adapter stretch)
 - Soft delete lives in the command (read, `SoftDelete()` on the copy, `Update`). The adapter's `Delete` is a real hard delete, kept for a later purge job.

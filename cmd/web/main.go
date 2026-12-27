@@ -9,7 +9,7 @@ import (
 	"github.com/fitrkr/atlas/internal/core/application/commands"
 	"github.com/fitrkr/atlas/internal/core/application/mediator"
 	"github.com/fitrkr/atlas/internal/core/application/queries"
-	"github.com/fitrkr/atlas/internal/infrastructure/db/postgres"
+	"github.com/fitrkr/atlas/internal/infrastructure/db/memory"
 )
 
 func main() {
@@ -19,10 +19,10 @@ func main() {
 		logr.Get().Errorf("No .env file found: %v", err)
 	}
 
-	db := postgres.NewPostgresConn()
-	defer db.Close()
+	// db := postgres.NewPostgresConn()
+	// defer db.Close()
 
-	provider := postgres.NewProvider(db)
+	provider := memory.NewProvider()
 	read, write := provider.CreatePorts()
 
 	commands.Init(write, read)
@@ -34,5 +34,7 @@ func main() {
 
 	// Initialize with subdirectory packages
 	httpServer := web.NewApp(registry, web.WithPort(8080))
-	httpServer.Run()
+	if err := httpServer.Run(); err != nil {
+		logr.Get().Errorf("failed to start server: %v", err)
+	}
 }

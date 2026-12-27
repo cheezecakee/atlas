@@ -18,7 +18,7 @@ type GetExerciseByNameResp struct {
 func (qry *GetExerciseByNameQuery) Handle(ctx context.Context) (any, error) {
 	ex, err := read.Exercise.GetByName(ctx, qry.Name)
 	if err != nil {
-		return GetExerciseByNameResp{}, fmt.Errorf("failed to get equipment: %w", err)
+		return GetExerciseByNameResp{}, fmt.Errorf("failed to get exercise: %w", err)
 	}
 
 	return GetExerciseByNameResp{Exercise: ex}, nil

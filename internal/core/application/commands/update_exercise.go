@@ -10,8 +10,8 @@ import (
 )
 
 type UpdateAlias struct {
-	Add    []exercise.Alias `json:"add,omitempty"`
-	Remove []int            `json:"remove,omitempty"`
+	Add    []AliasReq `json:"add,omitempty"`
+	Remove []AliasReq `json:"remove,omitempty"`
 }
 
 type UpdateMuscle struct {
@@ -20,12 +20,12 @@ type UpdateMuscle struct {
 }
 
 type UpdateExerciseCommand struct {
-	ID          int           `json:"id"`
-	Name        string        `json:"name"`
-	Description string        `json:"description"`
-	Position    string        `json:"position"`
-	Aliases     *UpdateAlias  `json:"aliases,omitempty"`
-	Muscles     *UpdateMuscle `json:"muscles,omitempty"`
+	ID          int          `json:"id"`
+	Name        string       `json:"name"`
+	Description string       `json:"description"`
+	Position    string       `json:"position"`
+	Aliases     UpdateAlias  `json:"aliases,omitempty"`
+	Muscles     UpdateMuscle `json:"muscles,omitempty"`
 }
 
 type UpdateExerciseResp struct {
@@ -38,19 +38,23 @@ func (cmd *UpdateExerciseCommand) Handle(ctx context.Context) (any, error) {
 		return nil, ports.ErrExerciseNotFound
 	}
 
-	if cmd.Name != "" {
-		cmd.Name = strings.ToLower(strings.TrimSpace(cmd.Name))
+	cmd.Name = strings.ToLower(strings.TrimSpace(cmd.Name))
 
-		// Check if an alias exists with the same name
-		if _, err := read.Exercise.Alias.GetByName(ctx, cmd.Name); err == nil {
-			return nil, fmt.Errorf("alias already exists")
+	if cmd.Name != "" && cmd.Name != exists.Name {
+
+		if found, err := read.Exercise.GetByName(ctx, cmd.Name); err == nil && found.Name == cmd.Name {
+			return UpdateExerciseResp{}, ports.ErrDuplicateExercise
+		}
+
+		if _, err := read.Exercise.Alias.GetByName(ctx, cmd.Name, exercise.US_EN); err == nil {
+			return UpdateExerciseResp{}, ports.ErrDuplicateExerciseAlias
 		}
 
 		exists.Name = cmd.Name
 	}
 
 	if cmd.Description != "" {
-		description := strings.ToLower(cmd.Description)
+		description := strings.TrimSpace(cmd.Description)
 		exists.Description = &description
 	}
 
@@ -59,36 +63,32 @@ func (cmd *UpdateExerciseCommand) Handle(ctx context.Context) (any, error) {
 		if err != nil {
 			return UpdateExerciseResp{}, exercise.ErrInvalidPosition
 		}
-		exists.Position = position.ToString()
+		exists.Position = position
 	}
 
 	exists.Touch()
 
-	ex, err := write.Exercise.Update(ctx, *exists)
-	if err != nil {
-		return nil, fmt.Errorf("failed to update exercise: %w", err)
+	if err = cmd.updateRelations(ctx, cmd.ID); err != nil {
+		return UpdateExerciseResp{}, fmt.Errorf("failed to update exercise relations: %w", err)
 	}
 
-	if err = cmd.build(ctx); err != nil {
-		return UpdateExerciseResp{}, fmt.Errorf("failed to update exercise relations: %w", err)
+	ex, err := write.Exercise.Update(ctx, exists)
+	if err != nil {
+		return nil, fmt.Errorf("failed to update exercise: %w", err)
 	}
 
 	return UpdateExerciseResp{Exercise: ex}, nil
 }
 
-func (cmd *UpdateExerciseCommand) build(ctx context.Context) error {
-	builder := NewExerciseBuilder(ctx, cmd.ID)
-
-	if cmd.Aliases != nil {
-		builder.WithAlias(cmd.Aliases.Add, cmd.Aliases.Remove)
+func (cmd *UpdateExerciseCommand) updateRelations(ctx context.Context, exerciseID int) error {
+	muscles := &UpdateExerciseMuscleCommand{ExerciseID: exerciseID, Remove: cmd.Muscles.Remove, Add: cmd.Muscles.Add}
+	if _, err := bus.Send(ctx, muscles); err != nil {
+		return fmt.Errorf("failed to add muscles: %w", err)
 	}
 
-	if cmd.Muscles != nil {
-		builder.WithMuscles(cmd.Muscles.Add, cmd.Muscles.Remove)
-	}
-
-	if err := builder.Execute(); err != nil {
-		return err
+	aliases := &UpdateAliasCommand{ExerciseID: exerciseID, Remove: cmd.Aliases.Remove, Add: cmd.Aliases.Add}
+	if _, err := bus.Send(ctx, aliases); err != nil {
+		return fmt.Errorf("failed to add aliases: %w", err)
 	}
 
 	return nil

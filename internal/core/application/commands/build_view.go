@@ -3,9 +3,11 @@ package commands
 import (
 	"context"
 	"fmt"
+	"slices"
+	"strings"
 
-	"github.com/fitrkr/atlas/internal/core/domain/exercise"
-	"github.com/fitrkr/atlas/internal/core/domain/view"
+	ex "github.com/fitrkr/atlas/internal/core/domain/exercise"
+	v "github.com/fitrkr/atlas/internal/core/domain/view"
 )
 
 type BuildViewCommand struct {
@@ -13,10 +15,12 @@ type BuildViewCommand struct {
 	Create     bool `json:"create"`
 }
 
-type BuildViewResp struct{}
+type BuildViewResp struct {
+	Exercise v.View
+}
 
 func (cmd *BuildViewCommand) Handle(ctx context.Context) (any, error) {
-	ex, err := read.Exercise.GetByID(ctx, cmd.ExerciseID)
+	exercise, err := read.Exercise.GetByID(ctx, cmd.ExerciseID)
 	if err != nil {
 		return nil, err
 	}
@@ -31,38 +35,39 @@ func (cmd *BuildViewCommand) Handle(ctx context.Context) (any, error) {
 		return nil, err
 	}
 
-	v := NewViewBuilder(ex).
+	v := NewViewBuilder(&exercise).
 		WithMuscles(muscles).
 		WithAliases(aliases).
 		Build()
 
 	if !cmd.Create {
-		err = write.View.Update(ctx, *v)
+		exerciseUpdate, err := write.View.Update(ctx, *v)
 		if err != nil {
 			return BuildViewResp{}, fmt.Errorf("failed update exercise view: %w", err)
 		}
 
-		return BuildViewResp{}, nil
+		return BuildViewResp{Exercise: exerciseUpdate}, nil
 	}
-	_, err = write.View.Add(ctx, *v)
+
+	exerciseAdd, err := write.View.Add(ctx, *v)
 	if err != nil {
 		return BuildViewResp{}, fmt.Errorf("failed insert exercise view: %w", err)
 	}
 
-	return BuildViewResp{}, nil
+	return BuildViewResp{Exercise: exerciseAdd}, nil
 }
 
 type ViewBuilder struct {
-	view *view.View
+	view *v.View
 }
 
-func NewViewBuilder(ex *exercise.Exercise) *ViewBuilder {
+func NewViewBuilder(ex *ex.Exercise) *ViewBuilder {
 	return &ViewBuilder{
-		view: &view.View{
+		view: &v.View{
 			ID:          *ex.ID,
 			Name:        ex.Name,
 			Description: *ex.Description,
-			Position:    ex.Position,
+			Position:    ex.Position.ToString(),
 			CreatedAt:   ex.CreatedAt,
 			UpdatedAt:   ex.UpdatedAt,
 			DeletedAt:   ex.DeletedAt,
@@ -71,7 +76,7 @@ func NewViewBuilder(ex *exercise.Exercise) *ViewBuilder {
 	}
 }
 
-func (b *ViewBuilder) Build() *view.View {
+func (b *ViewBuilder) Build() *v.View {
 	return b.view
 }
 
@@ -80,41 +85,46 @@ func (b *ViewBuilder) WithAliases(aliases []string) *ViewBuilder {
 	return b
 }
 
-func (b *ViewBuilder) WithMuscles(muscles []view.MuscleGroup) *ViewBuilder {
+func (b *ViewBuilder) WithMuscles(muscles []v.MuscleGroup) *ViewBuilder {
 	b.view.MuscleGroup = muscles
 	return b
 }
 
-func (cmd *BuildViewCommand) BuildMuscle(ctx context.Context) ([]view.MuscleGroup, error) {
+func (cmd *BuildViewCommand) BuildMuscle(ctx context.Context) ([]v.MuscleGroup, error) {
 	muscles, err := read.Exercise.Muscle.GetByExerciseID(ctx, cmd.ExerciseID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read exercise muscles: %w", err)
 	}
 
-	muscleView := []view.MuscleGroup{}
+	muscleView := []v.MuscleGroup{}
 	if len(muscles) == 0 {
 		return muscleView, nil
 	}
 
-	seen := make(map[string][]view.Muscle)
+	seen := make(map[string][]v.Muscle)
 
 	for _, i := range muscles {
 		m, err := read.Muscle.GetByID(ctx, i.MuscleID)
 		if err != nil {
 			return nil, fmt.Errorf("failed to read muscle: %w", err)
 		}
-		seen[m.Group] = append(seen[m.Group], view.Muscle{
+		seen[m.Group.ToString()] = append(seen[m.Group.ToString()], v.Muscle{
 			Name:       m.Name,
-			Activation: i.Activation,
+			Activation: i.Activation.ToString(),
 		})
 	}
 
 	for group, muscle := range seen {
-		muscleView = append(muscleView, view.MuscleGroup{
+		muscleView = append(muscleView, v.MuscleGroup{
 			Group:  group,
 			Muscle: muscle,
 		})
 	}
+
+	slices.SortFunc(muscleView, func(a, b v.MuscleGroup) int {
+		return strings.Compare(a.Group, b.Group)
+	})
+
 	return muscleView, nil
 }
 
