@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/fitrkr/atlas/internal/core/domain/exercise"
+	"github.com/fitrkr/atlas/internal/core/ports"
 )
 
 type MuscleReq struct {
@@ -40,7 +41,7 @@ func (cmd *UpdateExerciseMuscleCommand) Handle(ctx context.Context) (any, error)
 
 	for _, id := range cmd.Remove {
 		if _, exists := muscleMap[id]; !exists {
-			return nil, fmt.Errorf("exercise muscle id not found: %d", id)
+			return nil, fmt.Errorf("exercise muscle %d: %w", id, ports.ErrExerciseMuscleNotFound)
 		}
 		delete(muscleMap, id)
 	}
@@ -53,7 +54,7 @@ func (cmd *UpdateExerciseMuscleCommand) Handle(ctx context.Context) (any, error)
 	var musclesUpdate []exercise.ExerciseMuscle
 	for _, m := range cmd.Add {
 		if _, exists := musclesUpdateMap[m.MuscleID]; exists {
-			return nil, fmt.Errorf("muscle id already exists: %d", m.MuscleID)
+			return nil, fmt.Errorf("muscle %d: %w", m.MuscleID, ports.ErrDuplicateExerciseMuscle)
 		}
 
 		if _, err := read.Muscle.GetByID(ctx, m.MuscleID); err != nil {

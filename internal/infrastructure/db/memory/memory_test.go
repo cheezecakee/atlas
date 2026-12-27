@@ -318,6 +318,7 @@ func TestExerciseSoftDeleteGoesThroughUpdate(t *testing.T) {
 		t.Fatalf("Update: %v", err)
 	}
 
+	// the adapter still returns it; hiding it is the queries' job
 	got, err := r.Exercise.GetByID(bg, *saved.ID)
 	if err != nil {
 		t.Fatalf("a soft deleted exercise must still be readable: %v", err)

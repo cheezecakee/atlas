@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/fitrkr/atlas/internal/core/domain/exercise"
+	"github.com/fitrkr/atlas/internal/core/ports"
 )
 
 type GetExerciseByIDQuery struct {
@@ -19,6 +20,10 @@ func (qry *GetExerciseByIDQuery) Handle(ctx context.Context) (any, error) {
 	ex, err := read.Exercise.GetByID(ctx, qry.ID)
 	if err != nil {
 		return GetExerciseByIDResp{}, fmt.Errorf("failed to get exercise: %w", err)
+	}
+
+	if ex.DeletedAt != nil && ex.PurgeAt != nil {
+		return GetExerciseByIDResp{}, fmt.Errorf("exercise %d: %w", qry.ID, ports.ErrExerciseNotFound)
 	}
 
 	return GetExerciseByIDResp{Exercise: ex}, nil

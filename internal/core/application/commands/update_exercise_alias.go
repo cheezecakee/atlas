@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/fitrkr/atlas/internal/core/domain/exercise"
+	"github.com/fitrkr/atlas/internal/core/ports"
 )
 
 type AliasReq struct {
@@ -59,7 +60,7 @@ func (cmd *UpdateAliasCommand) Handle(ctx context.Context) (any, error) {
 
 		key := aliasKey{name: name, languageCode: languageCode}
 		if a, exists := aliasMap[key]; !exists {
-			return nil, fmt.Errorf("exercise alias not found: %v", key)
+			return nil, fmt.Errorf("%s - %s: %w", name, languageCode, ports.ErrExerciseAliasNotFound)
 		} else {
 			toRemove = append(toRemove, a)
 			delete(aliasMap, key)
@@ -74,7 +75,7 @@ func (cmd *UpdateAliasCommand) Handle(ctx context.Context) (any, error) {
 
 		key := aliasKey{name: name, languageCode: languageCode}
 		if _, exists := aliasMap[key]; exists {
-			return UpdateAliasResp{}, fmt.Errorf("exercise alias already exists: %s - %s", name, languageCode)
+			return UpdateAliasResp{}, fmt.Errorf("%s - %s: %w", name, languageCode, ports.ErrDuplicateExerciseAlias)
 		}
 
 		alias, err := exercise.NewAlias(cmd.ExerciseID, name, languageCode)
@@ -84,7 +85,7 @@ func (cmd *UpdateAliasCommand) Handle(ctx context.Context) (any, error) {
 
 		found, err := read.Exercise.Alias.GetByName(ctx, alias.Name, alias.LanguageCode)
 		if err == nil && found.ExerciseID != cmd.ExerciseID {
-			return UpdateAliasResp{}, fmt.Errorf("exercise alias already exists: %s - %s", name, languageCode)
+			return UpdateAliasResp{}, fmt.Errorf("%s - %s: %w", name, languageCode, ports.ErrDuplicateExerciseAlias)
 		}
 
 		Aliases = append(Aliases, alias)

@@ -4,9 +4,13 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 
 	"github.com/fitrkr/atlas/internal/core/application/mediator"
+	"github.com/fitrkr/atlas/internal/core/domain/exercise"
+	"github.com/fitrkr/atlas/internal/core/domain/muscle"
+	"github.com/fitrkr/atlas/internal/core/ports"
 	"github.com/fitrkr/atlas/pkg/web"
 )
 
@@ -34,18 +38,26 @@ func (h *Registry) ExecuteCommand(cmd mediator.Handler, hasBody bool, w http.Res
 
 	resp, err := h.bus.Send(r.Context(), cmd)
 	if err != nil {
-		web.ServerError(w, err)
+		respondError(w, err)
 		return err
 	}
 
-	web.Response(w, http.StatusCreated, resp)
+	switch r.Method {
+	case http.MethodDelete:
+		w.WriteHeader(http.StatusNoContent)
+	case http.MethodPut:
+		web.Response(w, http.StatusOK, resp)
+	default:
+		web.Response(w, http.StatusCreated, resp)
+	}
+
 	return nil
 }
 
 func (h *Registry) ExecuteQuery(qry Handler, w http.ResponseWriter, r *http.Request) error {
 	resp, err := h.bus.Send(r.Context(), qry)
 	if err != nil {
-		web.ServerError(w, err)
+		respondError(w, err)
 		return err
 	}
 
@@ -73,9 +85,33 @@ func (h *Registry) GetResp(w http.ResponseWriter, r *http.Request, cmd mediator.
 
 	resp, err := h.bus.Send(r.Context(), cmd)
 	if err != nil {
-		web.ServerError(w, err)
+		respondError(w, err)
 		return nil, err
 	}
 
 	return resp, nil
+}
+
+func respondError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, ports.ErrExerciseNotFound),
+		errors.Is(err, ports.ErrMuscleNotFound),
+		errors.Is(err, ports.ErrExerciseAliasNotFound),
+		errors.Is(err, ports.ErrExerciseMuscleNotFound):
+		web.ErrorResponse(w, http.StatusNotFound, err.Error())
+	case errors.Is(err, ports.ErrDuplicateExercise),
+		errors.Is(err, ports.ErrDuplicateExerciseAlias),
+		errors.Is(err, ports.ErrDuplicateExerciseMuscle):
+		web.ErrorResponse(w, http.StatusConflict, err.Error())
+	case errors.Is(err, exercise.ErrEmptyName),
+		errors.Is(err, exercise.ErrEmptyAliasName),
+		errors.Is(err, exercise.ErrInvalidPosition),
+		errors.Is(err, exercise.ErrInvalidActivationLevel),
+		errors.Is(err, exercise.ErrInvalidLanguageCode),
+		errors.Is(err, muscle.ErrEmptyMuscle),
+		errors.Is(err, muscle.ErrInvalidMuscleGroup):
+		web.ErrorResponse(w, http.StatusBadRequest, err.Error())
+	default:
+		web.ServerError(w, err)
+	}
 }

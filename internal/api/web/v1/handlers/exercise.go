@@ -16,7 +16,6 @@ func (h *Registry) CreateExercise(w http.ResponseWriter, r *http.Request) {
 	cmd := &commands.CreateExerciseCommand{}
 	resp, err := h.GetResp(w, r, cmd)
 	if err != nil {
-		web.ServerError(w, err)
 		return
 	}
 
@@ -31,7 +30,6 @@ func (h *Registry) UpdateExercise(w http.ResponseWriter, r *http.Request) {
 	cmd := &commands.UpdateExerciseCommand{}
 	resp, err := h.GetResp(w, r, cmd)
 	if err != nil {
-		web.ServerError(w, err)
 		return
 	}
 
