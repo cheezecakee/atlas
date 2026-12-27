@@ -48,3 +48,23 @@ func (r *ExerciseMuscleReader) GetByExerciseID(ctx context.Context, exerciseID i
 
 	return muscles, nil
 }
+
+func (r *ExerciseMuscleReader) GetByMuscleID(ctx context.Context, muscleID int) ([]ex.ExerciseMuscle, error) {
+	r.store.mu.RLock()
+	defer r.store.mu.RUnlock()
+
+	musclesAll := slices.Collect(maps.Values(r.store.exerciseStore.muscle.muscles))
+	slices.SortFunc(musclesAll, func(a, b ex.ExerciseMuscle) int {
+		return cmp.Compare(*a.ID, *b.ID)
+	})
+
+	muscles := []ex.ExerciseMuscle{}
+
+	for _, muscle := range musclesAll {
+		if muscle.MuscleID == muscleID {
+			muscles = append(muscles, muscle)
+		}
+	}
+
+	return muscles, nil
+}

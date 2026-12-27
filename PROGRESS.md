@@ -3,14 +3,14 @@
 ## Parking note
 Done (2026-12-27): domain, ports, in-memory adapter, all queries, all commands, and `main.go` on the memory provider. `go vet ./...` is clean. First real run worked: create a muscle, create an exercise with a muscle and an alias, read it back from `/view`. The handlers compiled without changes after the refactor. The old Postgres readers, writers and factory were deleted (still in git); only `conn.go` and `transaction.go` remain.
 
-Also done: error codes (404, 409, 400) through `respondError` in `handlers.go`, each error sent once, success codes (201, 200, 204), soft-deleted exercises hidden in the queries, and the view removed on delete. Tests cover the commands, queries and API. Two fail on purpose until the muscle-in-use check is written.
+Also done: error codes (404, 409, 400) through `respondError` in `handlers.go`, each error sent once, success codes (201, 200, 204), soft-deleted exercises hidden in the queries, and the view removed on delete. Tests cover the commands, queries and API. Deleting a muscle that is in use is refused (409). All tests pass. The OpenAPI spec (`docs/fitrkr.yml`) matches the API and the ogen code was regenerated from it.
 
 Next steps (yours to write):
-- Deleting a muscle that an exercise still uses breaks that exercise: its view can no longer be rebuilt. Refuse the delete while it is linked.
-- Load the sample data into the demo, then the README.
+- README, then load the sample exercises on startup (`internal/seed`, sends each entry through the bus, called from `main.go` after the commands are registered).
 - Later: schema and Postgres adapter (run the same adapter tests against both), Docker compose, `RUNBOOK.md` (needs approval), real `Atlas_DB.xlsx`.
 
 ## Noted for later
+- `respondError` in `handlers.go` lists every error by hand, so each new error needs a line there too. Idea: let each error carry its own kind (not found, conflict, invalid) where it is defined, so the handler only maps the kinds and never changes.
 - Re-creating a soft-deleted exercise fails as a duplicate, because create checks names through the adapter, which still sees deleted ones. Before production, decide: restore the deleted one (clear its dates, rebuild its view; it keeps its ID, muscles and aliases), or make names unique only among exercises that are not deleted (a partial unique index in Postgres). Leaning towards restore.
 - Typed values show as numbers in the API: `GET /muscle` returns `Group: 5` instead of `"legs"`. The same goes for position, activation and language code in the exercise and alias responses. `/view` is fine, it already uses strings, and it is the main read for clients. It only matters if a UI needs the group from `/muscle`. Preferred fix: response structs with strings at the edge, so the domain stays free of JSON.
 

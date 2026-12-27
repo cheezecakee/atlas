@@ -18,6 +18,7 @@ var (
 
 	ErrExerciseMuscleNotFound  = errors.New("exercise muscle does not exist")
 	ErrDuplicateExerciseMuscle = errors.New("exercise muscle already exists")
+	ErrMuscleInUse             = errors.New("muscle is used by an exercise")
 )
 
 type ExerciseWrite interface {
@@ -40,6 +41,7 @@ type ExerciseMuscleWrite interface {
 type ExerciseMuscleRead interface {
 	GetByID(ctx context.Context, id int) (exercise.ExerciseMuscle, error)
 	GetByExerciseID(ctx context.Context, exerciseID int) ([]exercise.ExerciseMuscle, error)
+	GetByMuscleID(ctx context.Context, muscleID int) ([]exercise.ExerciseMuscle, error)
 }
 
 type ExerciseAliasWrite interface {

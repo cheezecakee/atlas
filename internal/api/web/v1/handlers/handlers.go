@@ -101,7 +101,8 @@ func respondError(w http.ResponseWriter, err error) {
 		web.ErrorResponse(w, http.StatusNotFound, err.Error())
 	case errors.Is(err, ports.ErrDuplicateExercise),
 		errors.Is(err, ports.ErrDuplicateExerciseAlias),
-		errors.Is(err, ports.ErrDuplicateExerciseMuscle):
+		errors.Is(err, ports.ErrDuplicateExerciseMuscle),
+		errors.Is(err, ports.ErrMuscleInUse):
 		web.ErrorResponse(w, http.StatusConflict, err.Error())
 	case errors.Is(err, exercise.ErrEmptyName),
 		errors.Is(err, exercise.ErrEmptyAliasName),

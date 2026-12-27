@@ -1,221 +1,85 @@
-openapi: 3.1.0
+openapi: 3.0.3
 info:
   title: Fitrkr Atlas
-  description: Database for exercises database management
-  version: 0.1.0
+  description: |
+    An exercise database: exercises, the muscles they train and their other names.
+
+    Use `/view` to read exercises. It returns everything about an exercise in one
+    response, with names instead of codes. `/muscle` and `/exercise` are for managing the data.
+
+    Names, groups, positions, activations and language codes are not case sensitive.
+  version: 1.0.0
 servers:
   - url: http://localhost:8080/api/v1
     description: Local development server
 
+tags:
+  - name: View
+    description: Read exercises, complete and ready to show
+  - name: Exercise
+    description: Create, change and delete exercises
+  - name: Muscle
+    description: Create, change and delete muscles
+
 paths:
-  /muscle:
-    post:
-      summary: Create muscle
-      operationId: muscle
+  /view:
+    get:
+      summary: Get all exercise views
+      operationId: getAllView
       tags:
-        - Muscle
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                name:
-                  type: string
-                  example: "Pectoralis Major" 
-                group_type:
-                  type: string
-                  example: "chest"
-              required:
-                - name
-                - group_type
+        - View
       responses:
-        '201':
-          description: Muscle created successfully
+        '200':
+          description: All exercises, sorted by ID. Deleted exercises are not included.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  View:
+                    type: array
+                    nullable: true
+                    description: Null when there are no exercises
+                    items:
+                      $ref: '#/components/schemas/View'
+                required:
+                  - View
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /view/{id}:
+    get:
+      summary: Get an exercise view by exercise ID
+      operationId: getViewByID
+      tags:
+        - View
+      parameters:
+        - $ref: '#/components/parameters/ID'
+      responses:
+        '200':
+          description: The exercise
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  View:
+                    $ref: '#/components/schemas/View'
+                required:
+                  - View
         '400':
-          description: Bad request - Invalid input data
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '409':
-          description: Conflict - Name already exists
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '500':
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    put:
-      summary: Update muscle
-      operationId: updateMuscle
-      tags:
-        - Muscle
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                id:
-                  type: number
-                name:
-                  type: string
-                  example: "Pectoralis Major" 
-                group_type:
-                  type: string
-                  example: "chest"
-              required:
-                - id
-      responses:
-        '200':
-          description: Muscle updated successfully
-        '400':
-          description: Bad request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: Muscle not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+          $ref: '#/components/responses/NotFound'
         '500':
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    get:
-      summary: Get all muscles
-      operationId: getAllMuscles
-      tags:
-        - Muscle
-      responses:
-        '200':
-          description: muscle found
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Muscle'
-        '404':
-          description: Muscle not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '500':
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /muscle/{id}:
-    get:
-      summary: Get muscle by id 
-      operationId: getMuscleByID
-      tags:
-        - Muscle
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-          description: ID
-      responses:
-        '200':
-          description: muscle found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Muscle'
-        '404':
-          description: Muscle not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '500':
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    delete:
-      summary: Delete muscle
-      operationId: deleteMuscle
-      tags:
-        - Muscle
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '204':
-          description: Muscle deleted successfully
-        '404':
-          description: Muscle not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '500':
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /muscle/group/{type}:
-    get:
-      summary: Get muscles by group type
-      operationId: getMusclesByGroupType
-      tags:
-        - Muscle
-      parameters:
-        - name: type
-          in: path
-          required: true
-          schema:
-            type: string
-          description: Muscle group type
-      responses:
-        '200':
-          description: muscle found
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Muscle'
-        '404':
-          description: Muscle not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '500':
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+          $ref: '#/components/responses/ServerError'
 
   /exercise:
     post:
-      summary: Create Exercise
+      summary: Create an exercise
+      description: |
+        Creates the exercise with its muscles and aliases. If any of them is rejected, nothing is saved.
+        The name can't be taken by another exercise or by an alias.
       operationId: createExercise
       tags:
         - Exercise
@@ -224,60 +88,27 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                name:
-                  type: string
-                  example: "Barbell Bench Press"
-                description:
-                  type: string
-                  example: "A compound pushing exercise for the chest"
-                position:
-                  type: string
-                  example: "supine"
-                  enum: [standing, sitting, kneeling, halfkneeling, quadruped, prone, supine, sidelying, hanging, inverted]
-                aliases:
-                  nullable: true
-                  $ref: '#/components/schemas/CreateExerciseAlias'
-                muscles:
-                  nullable: true
-                  $ref: '#/components/schemas/CreateExerciseMuscle'
-              required:
-                - name
-                - description
-                - position
+              $ref: '#/components/schemas/CreateExercise'
       responses:
         '201':
-          description: Exercise created successfully
+          description: The new exercise, as a view
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  exercise_id:
-                    type: integer
-                    example: 42
+                $ref: '#/components/schemas/ExerciseViewResponse'
         '400':
-          description: Bad request - Invalid input data
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
-          description: Conflict - Exercise already exists
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+          $ref: '#/components/responses/Conflict'
         '500':
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-                
+          $ref: '#/components/responses/ServerError'
     put:
-      summary: Update Exercise
+      summary: Update an exercise
+      description: |
+        Only the fields you send are changed. To change the activation of a muscle, remove its link
+        and add the muscle again in the same request.
       operationId: updateExercise
       tags:
         - Exercise
@@ -286,115 +117,66 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                id:
-                  type: integer
-                name:
-                  type: string
-                  nullable: true
-                  example: "Barbell Bench Press"
-                description:
-                  type: string
-                  nullable: true
-                  example: "A compound pushing exercise for the chest"
-                position:
-                  type: string
-                  nullable: true
-                  example: "supine"
-                  enum: [standing, sitting, kneeling, halfkneeling, quadruped, prone, supine, sidelying, hanging, inverted]
-                aliases:
-                  nullable: true
-                  $ref: '#/components/schemas/UpdateExerciseAlias'
-                muscles:
-                  nullable: true
-                  $ref: '#/components/schemas/UpdateExerciseMuscle'
-              required:
-                - id
+              $ref: '#/components/schemas/UpdateExercise'
       responses:
         '200':
-          description: Exercise updated successfully
+          description: The updated exercise, as a view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseViewResponse'
         '400':
-          description: Bad request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: Exercise not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '500':
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+          $ref: '#/components/responses/ServerError'
+
   /exercise/{id}:
     get:
-      summary: Get exercise by ID
+      summary: Get an exercise by ID
       operationId: getExerciseByID
       tags:
         - Exercise
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-          description: Exercise ID
+        - $ref: '#/components/parameters/ID'
       responses:
         '200':
-          description: Exercise found
+          description: The exercise, without its muscles and aliases
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Exercise'
+                $ref: '#/components/schemas/ExerciseResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: Exercise not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+          $ref: '#/components/responses/NotFound'
         '500':
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-                
+          $ref: '#/components/responses/ServerError'
     delete:
-      summary: Delete exercise
+      summary: Delete an exercise
+      description: |
+        A soft delete. The exercise disappears from every read, and is kept for 30 days before it can be purged.
       operationId: deleteExercise
       tags:
         - Exercise
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
+        - $ref: '#/components/parameters/ID'
       responses:
         '204':
-          description: Exercise deleted successfully
+          description: Exercise deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: Exercise not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+          $ref: '#/components/responses/NotFound'
         '500':
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+          $ref: '#/components/responses/ServerError'
 
   /exercise/name/{name}:
     get:
-      summary: Get exercise by name
+      summary: Get an exercise by name
       operationId: getExerciseByName
       tags:
         - Exercise
@@ -402,329 +184,527 @@ paths:
         - name: name
           in: path
           required: true
+          description: The exact name of the exercise. Aliases are not searched.
           schema:
             type: string
-          description: Exercise name
+          example: back squat
       responses:
         '200':
-          description: Exercise found
+          description: The exercise, without its muscles and aliases
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Exercise'
+                $ref: '#/components/schemas/ExerciseResponse'
         '404':
-          description: Exercise not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+          $ref: '#/components/responses/NotFound'
         '500':
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+          $ref: '#/components/responses/ServerError'
 
-  /view:
+  /muscle:
     get:
-      summary: Get all exercise view 
-      operationId: getAllView
+      summary: Get all muscles
+      operationId: getAllMuscles
       tags:
-        - View
+        - Muscle
       responses:
         '200':
-          description: exercise found
+          description: All muscles, sorted by ID
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/View'
-        '404':
-          description: View not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+                type: object
+                properties:
+                  Muscles:
+                    type: array
+                    nullable: true
+                    description: Null when there are no muscles
+                    items:
+                      $ref: '#/components/schemas/Muscle'
+                required:
+                  - Muscles
         '500':
-          description: Internal server error
+          $ref: '#/components/responses/ServerError'
+    post:
+      summary: Create a muscle
+      operationId: createMuscle
+      tags:
+        - Muscle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMuscle'
+      responses:
+        '201':
+          description: The new muscle
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'  
-  /view/{id}:
-    get:
-      summary: Get view by id 
-      operationId: getViewByID
+                $ref: '#/components/schemas/MuscleResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      summary: Update a muscle
+      description: Only the fields you send are changed.
+      operationId: updateMuscle
       tags:
-        - View
+        - Muscle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMuscle'
+      responses:
+        '200':
+          description: The updated muscle
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MuscleResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /muscle/{id}:
+    get:
+      summary: Get a muscle by ID
+      operationId: getMuscleByID
+      tags:
+        - Muscle
       parameters:
-        - name: id
+        - $ref: '#/components/parameters/ID'
+      responses:
+        '200':
+          description: The muscle
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MuscleResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      summary: Delete a muscle
+      description: Refused while an exercise still uses the muscle.
+      operationId: deleteMuscle
+      tags:
+        - Muscle
+      parameters:
+        - $ref: '#/components/parameters/ID'
+      responses:
+        '204':
+          description: Muscle deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /muscle/group/{type}:
+    get:
+      summary: Get the muscles in a group
+      operationId: getMusclesByGroupType
+      tags:
+        - Muscle
+      parameters:
+        - name: type
           in: path
           required: true
+          description: Muscle group
           schema:
-            type: string
-          description: ID
+            $ref: '#/components/schemas/GroupName'
       responses:
         '200':
-          description: view found
+          description: The muscles in the group, sorted by ID. Empty when there are none.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/View'
-        '404':
-          description: View not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+                type: object
+                properties:
+                  Muscle:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Muscle'
+                required:
+                  - Muscle
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '500':
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+          $ref: '#/components/responses/ServerError'
 
 components:
+  parameters:
+    ID:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      example: 1
+
+  responses:
+    BadRequest:
+      description: |
+        Something in the request is empty or invalid. Broken JSON and an ID that is not a number
+        are answered with plain text, everything else with JSON.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: 'failed to create new muscle: invalid muscle group'
+        text/plain:
+          schema:
+            type: string
+          example: Bad Request
+    NotFound:
+      description: The item, or something the request refers to, does not exist
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: 'failed to get exercise: exercise does not exist'
+    Conflict:
+      description: The name is already taken, the muscle is already linked, or the muscle is still in use
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: exercise already exists
+    ServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: internal server error
+
   schemas:
-    Muscle:
+    # ---------- allowed values ----------
+    GroupName:
+      type: string
+      enum: [arms, back, chest, core, legs, neck, shoulders]
+      example: legs
+    PositionName:
+      type: string
+      enum: [halfkneeling, hanging, inverted, kneeling, prone, quadruped, sidelying, sitting, standing, supine]
+      example: standing
+    ActivationName:
+      type: string
+      enum: [primary, secondary, tertiary]
+      example: primary
+    LanguageCode:
+      type: string
+      enum: [us_en, br_pt]
+      example: us_en
+
+    # ---------- requests ----------
+    CreateMuscle:
+      type: object
+      properties:
+        name:
+          type: string
+          example: quadriceps
+        group_type:
+          $ref: '#/components/schemas/GroupName'
+      required:
+        - name
+        - group_type
+    UpdateMuscle:
       type: object
       properties:
         id:
           type: integer
-          nullable: true
           example: 1
-        group:
-          type: string
-          example: "chest"
         name:
           type: string
-          example: "Pectoralis Major"
-        created_at:
+          example: quadriceps
+        group_type:
+          $ref: '#/components/schemas/GroupName'
+      required:
+        - id
+    AliasRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: barbell squat
+        language_code:
+          $ref: '#/components/schemas/LanguageCode'
+      required:
+        - name
+        - language_code
+    MuscleRequest:
+      type: object
+      properties:
+        muscle_id:
+          type: integer
+          example: 1
+        activation:
+          $ref: '#/components/schemas/ActivationName'
+      required:
+        - muscle_id
+        - activation
+    CreateExercise:
+      type: object
+      properties:
+        name:
+          type: string
+          example: back squat
+        description:
+          type: string
+          example: Squat with the bar across your upper back.
+        position:
+          $ref: '#/components/schemas/PositionName'
+        muscles:
+          type: array
+          items:
+            $ref: '#/components/schemas/MuscleRequest'
+        aliases:
+          type: array
+          items:
+            $ref: '#/components/schemas/AliasRequest'
+      required:
+        - name
+        - position
+    UpdateExercise:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: high bar squat
+        description:
+          type: string
+          example: Squat with the bar high on your traps.
+        position:
+          $ref: '#/components/schemas/PositionName'
+        muscles:
+          type: object
+          properties:
+            add:
+              type: array
+              items:
+                $ref: '#/components/schemas/MuscleRequest'
+            remove:
+              type: array
+              description: IDs of the links between the exercise and its muscles, not muscle IDs
+              items:
+                type: integer
+        aliases:
+          type: object
+          properties:
+            add:
+              type: array
+              items:
+                $ref: '#/components/schemas/AliasRequest'
+            remove:
+              type: array
+              items:
+                $ref: '#/components/schemas/AliasRequest'
+      required:
+        - id
+
+    # ---------- responses ----------
+    MuscleResponse:
+      type: object
+      properties:
+        Muscle:
+          $ref: '#/components/schemas/Muscle'
+      required:
+        - Muscle
+    Muscle:
+      type: object
+      properties:
+        ID:
+          type: integer
+          example: 1
+        Group:
+          type: integer
+          minimum: 1
+          maximum: 7
+          description: '1 arms, 2 back, 3 chest, 4 core, 5 legs, 6 neck, 7 shoulders'
+          example: 5
+        Name:
+          type: string
+          example: quadriceps
+        CreatedAt:
           type: string
           format: date-time
-          example: "2025-01-15T10:30:00Z"
-        updated_at:
+        UpdatedAt:
           type: string
           format: date-time
-          example: "2025-01-15T10:30:00Z"
+      required:
+        - ID
+        - Group
+        - Name
+        - CreatedAt
+        - UpdatedAt
+    ExerciseResponse:
+      type: object
+      properties:
+        Exercise:
+          $ref: '#/components/schemas/Exercise'
+      required:
+        - Exercise
     Exercise:
       type: object
       properties:
         id:
           type: integer
-          nullable: true
           example: 1
         name:
           type: string
-          example: "Bodyweight"
+          example: back squat
         description:
           type: string
-          nullable: true
-          example: "Weighted Pull Up"
+          example: Squat with the bar across your upper back.
         position:
-          type: string
-          example: "standing"
-        created_at:
-          type: string
-          format: date-time
-          example: "2025-01-15T10:30:00Z"
-        updated_at:
-          type: string
-          format: date-time
-          example: "2025-01-15T10:30:00Z"
-        deleted_at:
-          type: string
-          nullable: true
-          format: date-time
-          example: "2025-01-15T10:30:00Z"
-        purge_at:
-          type: string
-          nullable: true
-          format: date-time
-          example: "2025-01-15T10:30:00Z"
-        alias:
-          type: array
-          nullable: true
-          items:
-            $ref: '#/components/schemas/ExerciseAlias'
+          type: integer
+          minimum: 1
+          maximum: 10
+          description: >-
+            1 halfkneeling, 2 hanging, 3 inverted, 4 kneeling, 5 prone,
+            6 quadruped, 7 sidelying, 8 sitting, 9 standing, 10 supine
+          example: 9
         muscle:
           type: array
-          nullable: true
+          description: Always empty here. Use `/view/{id}` to read the muscles.
           items:
-            $ref: '#/components/schemas/ExerciseMuscle'
-    ExerciseAlias:
-      type: object
-      properties:
-        id:
-          type: integer
-          nullable: true
-          example: 1
-        exerciseID:
-          type: integer
-          example: 2
-        name:
-          type: string
-          example: ""
-        language_code:
-          type: string
-          example: "en"
-        created_at:
-          type: string
-          format: date-time
-          example: "2025-01-15T10:30:00Z"
-        updated_at:
-          type: string
-          format: date-time
-          example: "2025-01-15T10:30:00Z"
-    ExerciseMuscle:
-      type: object
-      properties:
-        id:
-          type: integer
-          nullable: true
-          example: 1
-        exerciseID:
-          type: integer
-          example: 2
-        muscleID:
-          type: integer
-          example: 2
-        activation:
-          type: string
-          example: "primary"
-        created_at:
-          type: string
-          format: date-time
-          example: "2025-01-15T10:30:00Z"
-        updated_at:
-          type: string
-          format: date-time
-          example: "2025-01-15T10:30:00Z"
-    ViewMuscle:
-      type: object
-      properties:
-        name:
-          type: string
-          nullable: true
-          example: "Long Bar"
-        activation: 
-          type: string
-          example: "primary"
-    ViewMuscleGroup:
-      type: object
-      properties:
-        group:
-          type: string
-          example: "chest"
-        muscle: 
+            type: object
+        alias:
           type: array
+          description: Always empty here. Use `/view/{id}` to read the aliases.
           items:
-            $ref: '#/components/schemas/ViewMuscle'
+            type: object
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
+        purge_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - id
+        - name
+        - description
+        - position
+        - muscle
+        - alias
+        - created_at
+        - updated_at
+        - deleted_at
+        - purge_at
+    ExerciseViewResponse:
+      type: object
+      properties:
+        Exercise:
+          $ref: '#/components/schemas/View'
+      required:
+        - Exercise
     View:
       type: object
       properties:
         id:
           type: integer
-          nullable: true
+          description: The same as the exercise ID
           example: 1
         name:
           type: string
-          example: "Bodyweight"
+          example: back squat
         description:
           type: string
-          nullable: true
-          example: "Weighted Pull Up"
+          example: Squat with the bar across your upper back.
         position:
-          type: string
-          example: "standing"
+          $ref: '#/components/schemas/PositionName'
         alias:
           type: array
+          description: Sorted by name
           items:
             type: string
-        muscle:
+          example: [barbell squat]
+        muscle_group:
           type: array
+          description: Sorted by group
           items:
             $ref: '#/components/schemas/ViewMuscleGroup'
         created_at:
           type: string
           format: date-time
-          example: "2025-01-15T10:30:00Z"
         updated_at:
           type: string
           format: date-time
-          example: "2025-01-15T10:30:00Z"
         deleted_at:
           type: string
-          nullable: true
           format: date-time
-          example: "2025-01-15T10:30:00Z"
+          nullable: true
         purge_at:
           type: string
-          nullable: true
           format: date-time
-          example: "2025-01-15T10:30:00Z"
-    AddAlias:
+          nullable: true
+      required:
+        - id
+        - name
+        - description
+        - position
+        - alias
+        - muscle_group
+        - created_at
+        - updated_at
+        - deleted_at
+        - purge_at
+    ViewMuscleGroup:
+      type: object
+      properties:
+        group:
+          $ref: '#/components/schemas/GroupName'
+        muscle:
+          type: array
+          items:
+            $ref: '#/components/schemas/ViewMuscle'
+      required:
+        - group
+        - muscle
+    ViewMuscle:
       type: object
       properties:
         name:
-            type: string
-        language_code:
-            type: string
-            example: "en"
-    CreateExerciseAlias:
-      type: object
-      properties:
-        add:
-            type: array
-            items:
-              $ref: '#/components/schemas/AddAlias'
-    UpdateExerciseAlias:
-      type: object
-      properties:
-        add:
-            type: array
-            items:
-              $ref: '#/components/schemas/AddAlias'
-        remove:
-            type: array
-            items:
-              type: integer
-    AddMuscle:
-      type: object
-      properties:
-        muscle_id:
-            type: string
-            example: 1
+          type: string
+          example: quadriceps
         activation:
-            type: string
-            example: "primary"
-    CreateExerciseMuscle:
-      type: object
-      properties:
-        add:
-            type: array
-            items:
-              $ref: '#/components/schemas/AddMuscle'
-    UpdateExerciseMuscle:
-      type: object
-      properties:
-        add:
-            type: array
-            items:
-              $ref: '#/components/schemas/AddMuscle'
-        remove:
-            type: array
-            items:
-              type: integer
+          $ref: '#/components/schemas/ActivationName'
+      required:
+        - name
+        - activation
     Error:
       type: object
       properties:
         error:
           type: string
-          example: "Invalid request parameters"
-        code:
-          type: string
-          example: "INVALID_INPUT"
       required:
         - error
