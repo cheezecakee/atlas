@@ -14,8 +14,8 @@
 package queries
 
 import (
-	"github.com/fitrkr/atlas/internal/core/application/mediator"
-	"github.com/fitrkr/atlas/internal/core/ports"
+	"github.com/cheezecakee/atlas/internal/core/application/mediator"
+	"github.com/cheezecakee/atlas/internal/core/ports"
 )
 
 var (

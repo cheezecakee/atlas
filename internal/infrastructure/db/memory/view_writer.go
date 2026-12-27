@@ -5,8 +5,8 @@ import (
 
 	"github.com/cheezecakee/logr"
 
-	v "github.com/fitrkr/atlas/internal/core/domain/view"
-	"github.com/fitrkr/atlas/internal/core/ports"
+	v "github.com/cheezecakee/atlas/internal/core/domain/view"
+	"github.com/cheezecakee/atlas/internal/core/ports"
 )
 
 type ViewWriter struct {

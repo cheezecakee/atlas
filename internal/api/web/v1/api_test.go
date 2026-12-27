@@ -10,12 +10,12 @@ import (
 
 	"github.com/cheezecakee/logr"
 
-	v1 "github.com/fitrkr/atlas/internal/api/web/v1"
-	"github.com/fitrkr/atlas/internal/api/web/v1/handlers"
-	"github.com/fitrkr/atlas/internal/core/application/commands"
-	"github.com/fitrkr/atlas/internal/core/application/mediator"
-	"github.com/fitrkr/atlas/internal/core/application/queries"
-	"github.com/fitrkr/atlas/internal/infrastructure/db/memory"
+	v1 "github.com/cheezecakee/atlas/internal/api/web/v1"
+	"github.com/cheezecakee/atlas/internal/api/web/v1/handlers"
+	"github.com/cheezecakee/atlas/internal/core/application/commands"
+	"github.com/cheezecakee/atlas/internal/core/application/mediator"
+	"github.com/cheezecakee/atlas/internal/core/application/queries"
+	"github.com/cheezecakee/atlas/internal/infrastructure/db/memory"
 )
 
 // These tests send real HTTP requests through the routes, handlers, commands

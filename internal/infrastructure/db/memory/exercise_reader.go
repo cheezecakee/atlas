@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	ex "github.com/fitrkr/atlas/internal/core/domain/exercise"
-	"github.com/fitrkr/atlas/internal/core/ports"
+	ex "github.com/cheezecakee/atlas/internal/core/domain/exercise"
+	"github.com/cheezecakee/atlas/internal/core/ports"
 )
 
 type ExerciseReader struct {

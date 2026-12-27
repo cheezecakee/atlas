@@ -7,9 +7,9 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	v1 "github.com/fitrkr/atlas/internal/api/web/v1"
-	"github.com/fitrkr/atlas/internal/api/web/v1/handlers"
-	"github.com/fitrkr/atlas/internal/core/application/mediator"
+	v1 "github.com/cheezecakee/atlas/internal/api/web/v1"
+	"github.com/cheezecakee/atlas/internal/api/web/v1/handlers"
+	"github.com/cheezecakee/atlas/internal/core/application/mediator"
 )
 
 type App struct {

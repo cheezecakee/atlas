@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fitrkr/atlas/internal/core/domain/view"
+	"github.com/cheezecakee/atlas/internal/core/domain/view"
 )
 
 func TestNewExerciseView(t *testing.T) {

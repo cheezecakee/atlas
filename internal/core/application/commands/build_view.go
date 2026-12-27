@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	ex "github.com/fitrkr/atlas/internal/core/domain/exercise"
-	v "github.com/fitrkr/atlas/internal/core/domain/view"
+	ex "github.com/cheezecakee/atlas/internal/core/domain/exercise"
+	v "github.com/cheezecakee/atlas/internal/core/domain/view"
 )
 
 type BuildViewCommand struct {

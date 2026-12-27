@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/fitrkr/atlas/internal/core/domain/muscle"
+	"github.com/cheezecakee/atlas/internal/core/domain/muscle"
 )
 
 var (

@@ -3,10 +3,10 @@ package memory
 import (
 	"sync"
 
-	"github.com/fitrkr/atlas/internal/core/domain/exercise"
-	"github.com/fitrkr/atlas/internal/core/domain/muscle"
-	"github.com/fitrkr/atlas/internal/core/domain/view"
-	"github.com/fitrkr/atlas/internal/core/ports"
+	"github.com/cheezecakee/atlas/internal/core/domain/exercise"
+	"github.com/cheezecakee/atlas/internal/core/domain/muscle"
+	"github.com/cheezecakee/atlas/internal/core/domain/view"
+	"github.com/cheezecakee/atlas/internal/core/ports"
 )
 
 type MuscleStore struct {

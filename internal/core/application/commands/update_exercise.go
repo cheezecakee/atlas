@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/fitrkr/atlas/internal/core/domain/exercise"
-	"github.com/fitrkr/atlas/internal/core/ports"
+	"github.com/cheezecakee/atlas/internal/core/domain/exercise"
+	"github.com/cheezecakee/atlas/internal/core/ports"
 )
 
 type UpdateAlias struct {

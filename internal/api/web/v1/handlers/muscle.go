@@ -6,9 +6,9 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/fitrkr/atlas/internal/core/application/commands"
-	"github.com/fitrkr/atlas/internal/core/application/queries"
-	"github.com/fitrkr/atlas/pkg/web"
+	"github.com/cheezecakee/atlas/internal/core/application/commands"
+	"github.com/cheezecakee/atlas/internal/core/application/queries"
+	"github.com/cheezecakee/atlas/pkg/web"
 )
 
 func (h *Registry) CreateMuscle(w http.ResponseWriter, r *http.Request) {

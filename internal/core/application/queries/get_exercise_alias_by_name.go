@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/fitrkr/atlas/internal/core/domain/exercise"
+	"github.com/cheezecakee/atlas/internal/core/domain/exercise"
 )
 
 type GetAliasByNameQuery struct {

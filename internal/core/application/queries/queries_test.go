@@ -8,13 +8,13 @@ import (
 
 	"github.com/cheezecakee/logr"
 
-	"github.com/fitrkr/atlas/internal/core/application/mediator"
-	"github.com/fitrkr/atlas/internal/core/application/queries"
-	"github.com/fitrkr/atlas/internal/core/domain/exercise"
-	"github.com/fitrkr/atlas/internal/core/domain/muscle"
-	"github.com/fitrkr/atlas/internal/core/domain/view"
-	"github.com/fitrkr/atlas/internal/core/ports"
-	"github.com/fitrkr/atlas/internal/infrastructure/db/memory"
+	"github.com/cheezecakee/atlas/internal/core/application/mediator"
+	"github.com/cheezecakee/atlas/internal/core/application/queries"
+	"github.com/cheezecakee/atlas/internal/core/domain/exercise"
+	"github.com/cheezecakee/atlas/internal/core/domain/muscle"
+	"github.com/cheezecakee/atlas/internal/core/domain/view"
+	"github.com/cheezecakee/atlas/internal/core/ports"
+	"github.com/cheezecakee/atlas/internal/infrastructure/db/memory"
 )
 
 var bg = context.Background()

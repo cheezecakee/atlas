@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/fitrkr/atlas/internal/core/domain/view"
+	"github.com/cheezecakee/atlas/internal/core/domain/view"
 )
 
 type GetAllViewQuery struct {

@@ -1,4 +1,4 @@
-module github.com/fitrkr/atlas
+module github.com/cheezecakee/atlas
 
 go 1.26.0
 

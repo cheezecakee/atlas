@@ -6,8 +6,8 @@ import (
 	"maps"
 	"slices"
 
-	m "github.com/fitrkr/atlas/internal/core/domain/muscle"
-	"github.com/fitrkr/atlas/internal/core/ports"
+	m "github.com/cheezecakee/atlas/internal/core/domain/muscle"
+	"github.com/cheezecakee/atlas/internal/core/ports"
 )
 
 type MuscleReader struct {

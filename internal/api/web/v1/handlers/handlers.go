@@ -7,11 +7,11 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/fitrkr/atlas/internal/core/application/mediator"
-	"github.com/fitrkr/atlas/internal/core/domain/exercise"
-	"github.com/fitrkr/atlas/internal/core/domain/muscle"
-	"github.com/fitrkr/atlas/internal/core/ports"
-	"github.com/fitrkr/atlas/pkg/web"
+	"github.com/cheezecakee/atlas/internal/core/application/mediator"
+	"github.com/cheezecakee/atlas/internal/core/domain/exercise"
+	"github.com/cheezecakee/atlas/internal/core/domain/muscle"
+	"github.com/cheezecakee/atlas/internal/core/ports"
+	"github.com/cheezecakee/atlas/pkg/web"
 )
 
 type Registry struct {

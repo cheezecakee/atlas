@@ -5,7 +5,7 @@ import (
 
 	"github.com/cheezecakee/logr"
 
-	ex "github.com/fitrkr/atlas/internal/core/domain/exercise"
+	ex "github.com/cheezecakee/atlas/internal/core/domain/exercise"
 )
 
 type ExerciseMuscleWriter struct {
