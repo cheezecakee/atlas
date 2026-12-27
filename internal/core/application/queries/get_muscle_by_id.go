@@ -12,7 +12,7 @@ type GetMuscleByIDQuery struct {
 }
 
 type GetMuscleByIDResp struct {
-	Muscle *muscle.Muscle
+	Muscle muscle.Muscle
 }
 
 func (qry *GetMuscleByIDQuery) Handle(ctx context.Context) (any, error) {

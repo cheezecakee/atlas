@@ -10,7 +10,7 @@ import (
 type GetAllMusclesQuery struct{}
 
 type GetAllMusclesResp struct {
-	Muscles []*muscle.Muscle
+	Muscles []muscle.Muscle
 }
 
 func (qry *GetAllMusclesQuery) Handle(ctx context.Context) (any, error) {

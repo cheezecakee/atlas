@@ -2,27 +2,19 @@ package commands
 
 import (
 	"context"
+	"errors"
 	"fmt"
-	"strings"
 
 	"github.com/fitrkr/atlas/internal/core/domain/exercise"
 	"github.com/fitrkr/atlas/internal/core/ports"
 )
 
-type CreateAlias struct {
-	Add []exercise.Alias `json:"add,omitempty"`
-}
-
-type CreateMuscle struct {
-	Add []MuscleReq `json:"add,omitempty"`
-}
-
 type CreateExerciseCommand struct {
-	Name        string        `json:"name"`
-	Description string        `json:"description"`
-	Position    string        `json:"position"`
-	Aliases     *CreateAlias  `json:"aliases,omitempty"`
-	Muscles     *CreateMuscle `json:"muscles,omitempty"`
+	Name        string      `json:"name"`
+	Description string      `json:"description"`
+	Position    string      `json:"position"`
+	Aliases     []AliasReq  `json:"aliases,omitempty"`
+	Muscles     []MuscleReq `json:"muscles,omitempty"`
 }
 
 type CreateExerciseResp struct {
@@ -30,59 +22,39 @@ type CreateExerciseResp struct {
 }
 
 func (cmd *CreateExerciseCommand) Handle(ctx context.Context) (any, error) {
-	// Check if exercise already exists
-	if cmd.Name == "" {
-		return nil, fmt.Errorf("name cannot be empty")
-	}
-
-	name := strings.TrimSpace(strings.ToLower(cmd.Name))
-	if _, err := read.Exercise.GetByName(ctx, name); err == nil {
-		return nil, ports.ErrDuplicateExercise
-	}
-
-	// Check if alias exists with the same name
-	if _, err := read.Exercise.Alias.GetByName(ctx, name); err == nil {
-		return nil, ports.ErrDuplicateExercise
-	}
-
-	// Validate body position
-	position, err := exercise.NewBodyPosition(cmd.Position)
-	if err != nil {
-		return CreateExerciseResp{}, exercise.ErrInvalidPosition
-	}
-
-	// Create Exercise
-	ex, err := exercise.New(name, cmd.Description, position.ToString())
+	ex, err := exercise.New(cmd.Name, cmd.Description, cmd.Position)
 	if err != nil {
 		return CreateExerciseResp{}, fmt.Errorf("failed to create new exercise: %w", err)
 	}
 
-	// Add exercise to DB and get exercise back
+	if _, err := read.Exercise.GetByName(ctx, ex.Name); err == nil {
+		return CreateExerciseResp{}, ports.ErrDuplicateExercise
+	}
+	if _, err := read.Exercise.Alias.GetByName(ctx, ex.Name, exercise.US_EN); err == nil {
+		return CreateExerciseResp{}, ports.ErrDuplicateExerciseAlias
+	}
+
 	ex, err = write.Exercise.Add(ctx, ex)
 	if err != nil {
 		return CreateExerciseResp{}, fmt.Errorf("failed to insert exercise: %w", err)
 	}
 
-	if err = cmd.build(ctx, *ex.ID); err != nil {
-		return CreateExerciseResp{}, fmt.Errorf("failed to create exercise relations: %w", err)
+	if err := cmd.addRelations(ctx, *ex.ID); err != nil {
+		return CreateExerciseResp{}, errors.Join(err, write.Exercise.Delete(ctx, *ex.ID))
 	}
 
 	return CreateExerciseResp{ID: *ex.ID}, nil
 }
 
-func (cmd *CreateExerciseCommand) build(ctx context.Context, exerciseID int) error {
-	builder := NewExerciseBuilder(ctx, exerciseID)
-
-	if cmd.Aliases != nil {
-		builder.WithAlias(cmd.Aliases.Add, nil)
+func (cmd *CreateExerciseCommand) addRelations(ctx context.Context, exerciseID int) error {
+	muscles := &UpdateExerciseMuscleCommand{ExerciseID: exerciseID, Add: cmd.Muscles}
+	if _, err := bus.Send(ctx, muscles); err != nil {
+		return fmt.Errorf("failed to add muscles: %w", err)
 	}
 
-	if cmd.Muscles != nil {
-		builder.WithMuscles(cmd.Muscles.Add, nil)
-	}
-
-	if err := builder.Execute(); err != nil {
-		return err
+	aliases := &UpdateAliasCommand{ExerciseID: exerciseID, Add: cmd.Aliases}
+	if _, err := bus.Send(ctx, aliases); err != nil {
+		return fmt.Errorf("failed to add aliases: %w", err)
 	}
 
 	return nil

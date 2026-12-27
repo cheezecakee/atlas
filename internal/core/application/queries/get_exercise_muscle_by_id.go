@@ -12,7 +12,7 @@ type GetExerciseMuscleByIDQuery struct {
 }
 
 type GetExerciseMuscleByIDResp struct {
-	Muscle *exercise.ExerciseMuscle
+	Muscle exercise.ExerciseMuscle
 }
 
 func (qry *GetExerciseMuscleByIDQuery) Handle(ctx context.Context) (any, error) {

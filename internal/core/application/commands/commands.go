@@ -21,6 +21,7 @@ import (
 var (
 	write    ports.Write
 	read     ports.Read
+	bus      mediator.Bus
 	handlers []mediator.Handler
 )
 
@@ -30,6 +31,7 @@ func Init(w ports.Write, r ports.Read) {
 }
 
 func RegisterAll(reg *mediator.Registry) {
+	bus = reg
 	for _, h := range handlers {
 		reg.Register(h)
 	}

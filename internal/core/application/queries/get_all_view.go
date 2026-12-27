@@ -12,7 +12,7 @@ type GetAllViewQuery struct {
 }
 
 type GetAllViewResp struct {
-	View []*view.View
+	View []view.View
 }
 
 func (qry *GetAllViewQuery) Handle(ctx context.Context) (any, error) {

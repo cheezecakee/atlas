@@ -12,7 +12,7 @@ type GetExerciseByNameQuery struct {
 }
 
 type GetExerciseByNameResp struct {
-	Exercise *exercise.Exercise
+	Exercise exercise.Exercise
 }
 
 func (qry *GetExerciseByNameQuery) Handle(ctx context.Context) (any, error) {

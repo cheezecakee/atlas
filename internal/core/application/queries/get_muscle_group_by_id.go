@@ -12,11 +12,16 @@ type GetMusclesByGroupTypeQuery struct {
 }
 
 type GetMusclesByGroupTypeResp struct {
-	Muscle []*muscle.Muscle
+	Muscle []muscle.Muscle
 }
 
 func (qry *GetMusclesByGroupTypeQuery) Handle(ctx context.Context) (any, error) {
-	m, err := read.Muscle.GetByGroupType(ctx, qry.GroupType)
+	group, err := muscle.NewMuscleGroupType(qry.GroupType)
+	if err != nil {
+		return GetMusclesByGroupTypeResp{}, fmt.Errorf("invalid muscle group type: %w", err)
+	}
+
+	m, err := read.Muscle.GetByGroupType(ctx, group)
 	if err != nil {
 		return GetMusclesByGroupTypeResp{}, fmt.Errorf("failed to read muscles: %w", err)
 	}
