@@ -1,76 +1,110 @@
-# Fitrkr Atlas
+# Atlas
 
-Fitrkr Atlas is an open-source exercise database providing structured exercise data with metadata like categories, muscles, equipment, and variations.
-
----
+An exercise database and REST API in Go, with muscles, activation levels and aliases. Built to explore clean architecture.
 
 ## Features
-- Comprehensive exercise dataset (validated, structured)
-- Searchable and filterable by category, muscle, or equipment
-- RESTful API with CQRS architecture
-- Self-hostable with PostgreSQL backend
-- Clean architecture with DDD principles
 
----
+- Exercises with a description, a body position and the muscles they train
+- An activation level for each muscle: primary, secondary or tertiary
+- Aliases per language, so "barbell squat" and "back squat" can be the same exercise
+- A combined view that returns everything about an exercise in one response
+- Soft delete for exercises
+- OpenAPI spec with a docs page
 
-## Usage
+## Getting started
 
-### Self-Hosted
-Clone and run your own instance:
+You need Go 1.26 or newer. There is no database to set up: data is kept in memory, so it starts empty and is gone when the server stops.
+
 ```bash
-# Setup instructions coming soon
-go run cmd/web/main.go
+git clone https://github.com/cheezecakee/atlas.git
+cd atlas
+go run ./cmd/web
 ```
 
-### Managed API (Coming Soon)
-Use our hosted service at `api.fitrkr.com`:
-- **Free tier**: Basic read access with rate limits
-- **Pro/Enterprise**: Higher limits, write access, priority support
+The API runs at `http://localhost:8080/api/v1` and the docs page is at `http://localhost:8080/api/v1/docs/`. The message about a missing `.env` file can be ignored.
 
----
+### Example
 
-## Current Status
-**In Development** 🚧
+Create a muscle, then an exercise that uses it:
 
-Completed:
-- Equipment & Attachments
-- Muscle Groups & Muscles  
-- Categories & Subcategories
-- Repository layer with CQRS
+```bash
+curl -X POST http://localhost:8080/api/v1/muscle \
+  -H "Content-Type: application/json" \
+  -d '{"name": "quadriceps", "group_type": "legs"}'
 
-In Progress:
-- Exercise entities (core feature)
-- Exercise CRUD operations
-- Advanced filtering & search
+curl -X POST http://localhost:8080/api/v1/exercise \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "back squat",
+    "description": "Squat with the bar across your upper back.",
+    "position": "standing",
+    "muscles": [{"muscle_id": 1, "activation": "primary"}],
+    "aliases": [{"name": "barbell squat", "language_code": "us_en"}]
+  }'
+```
 
-Planned:
-- Comprehensive test coverage
-- Hosted API with authentication (atlas-api)
-- GraphQL support
-- Community contribution system
+Then read it back:
 
----
+```bash
+curl http://localhost:8080/api/v1/view/1
+```
 
-## Contributing
-Contribution guidelines coming after v1.0 release.
-
----
-
-## Licensing
-**Open Source**: MIT License for self-hosting  
-**Hosted API**: Separate commercial terms (see `/LICENSE_ENTERPRISE` when available)
-
-Similar to Supabase's model: free to self-host, paid for managed hosting.
-
----
+```json
+{
+  "View": {
+    "id": 1,
+    "name": "back squat",
+    "description": "Squat with the bar across your upper back.",
+    "position": "standing",
+    "alias": ["barbell squat"],
+    "muscle_group": [
+      {
+        "group": "legs",
+        "muscle": [{"name": "quadriceps", "activation": "primary"}]
+      }
+    ],
+    "created_at": "2026-12-27T17:05:10.976977-03:00",
+    "updated_at": "2026-12-27T17:05:10.976977-03:00",
+    "deleted_at": null,
+    "purge_at": null
+  }
+}
+```
 
 ## Architecture
-- **Domain Layer**: Exercise entities and business rules
-- **Application Layer**: CQRS commands and queries
-- **Infrastructure**: PostgreSQL with separate read/write repos
-- **API Layer**: Chi router with clean separation of concerns
 
-Part of the Fitrkr ecosystem alongside:
-- **fitrkr-athena**: Workout logging backend
-- **fitrkr-prometheus**: Analytics & insights (planned)
-- **fitrkr-hera**: Admin dashboard
+Atlas uses ports and adapters, with commands and queries kept separate (CQRS).
+
+| Layer | Folder | What it does |
+| --- | --- | --- |
+| Domain | `internal/core/domain` | Exercises, muscles and views, and the rules for valid values |
+| Ports | `internal/core/ports` | The read and write interfaces the application depends on |
+| Application | `internal/core/application` | Commands change data, queries read it, and a mediator sends each one to its handler |
+| Infrastructure | `internal/infrastructure/db` | Storage adapters that implement the ports |
+| API | `internal/api/web` | HTTP routes and handlers, using chi |
+
+The application only knows the interfaces in `ports`, never the storage behind them. The in-memory adapter in `internal/infrastructure/db/memory` is the working example. Another store needs the same interfaces, and is swapped in from `cmd/web/main.go`.
+
+## Status
+
+Version 1 runs on the in-memory adapter. Next is a PostgreSQL adapter, so data is kept between runs.
+
+Run the tests with:
+
+```bash
+go test ./...
+```
+
+## Contributing
+
+This is a personal project, but bug reports and suggestions are welcome as GitHub issues.
+
+## License
+
+[MIT](LICENSE)
+
+## Use of AI
+
+I designed Atlas and wrote the application code myself. The architecture, the patterns, the naming and every design decision are mine.
+
+I used Claude as a reviewer and assistant. It wrote the test files, the OpenAPI spec and this README.
